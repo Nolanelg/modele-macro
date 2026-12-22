@@ -6,6 +6,12 @@ un score quotidien pour huit devises et 28 paires. Tout est affiché dans une ap
 
 Devises : dollar américain, euro, livre, yen, franc suisse, dollars canadien, australien et néo-zélandais.
 
+![Tableau de bord : score des huit devises et classement des paires](docs/images/tableau-de-bord.jpg)
+
+| Simulateur | Test sur le passé |
+| --- | --- |
+| ![Simulateur : réaction passée du dollar à une surprise sur l'emploi](docs/images/simulateur.jpg) | ![Test sur le passé contre trois stratégies simples](docs/images/test-sur-le-passe.jpg) |
+
 ## Lancer
 
 **Windows** : double-clique sur `Lancer Remanence.bat`. La première fois, il installe le nécessaire dans le
