@@ -1,4 +1,4 @@
-"""Contrôles sur l'instantané livré : des données réelles, datées, sans trou caché."""
+"""Contrôles sur la copie complète : des données réelles, datées, sans trou caché."""
 import pandas as pd
 
 from remanence import parametres as P

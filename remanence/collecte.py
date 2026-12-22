@@ -1,7 +1,8 @@
-"""Interroge les sources et met à jour l'instantané.
+"""Interroge les sources et met à jour la copie locale.
 
-Une source en panne ne bloque rien : on garde sa dernière copie et on le signale
-dans provenance.json, que l'application affiche.
+Au premier lancement, on part des données livrées avec le projet et on télécharge les séries
+que le dépôt n'a pas le droit de contenir (voir droits.py). Une source en panne ne bloque rien :
+on garde sa dernière copie, ou on laisse la série vide, et l'application le signale.
 """
 from __future__ import annotations
 
@@ -11,11 +12,13 @@ from concurrent.futures import ThreadPoolExecutor
 import pandas as pd
 
 from . import evenements, instantane
-from .chemins import INSTANTANE
+from .chemins import INSTANTANE, LIVREES
 from .indicateurs import INDICATEURS
 from .sources import calendriers, enquetes, prix
 
 RANG = {"exacte": 0, "calculee": 1, "prudente": 2}
+NOMS = {"changes_h10": "Cours de change", "changes_bce": "Fixing de la BCE", "taux_directeurs": "Taux directeurs"}
+NOMS |= {f"2a_{d}": f"Taux à 2 ans ({d})" for d in prix.TAUX} | {c: f"{i.nom} ({i.devise})" for c, i in INDICATEURS.items()}
 
 
 def _maintenant() -> str:
@@ -38,14 +41,10 @@ def _taux_deux_ans(devise):
 
 
 def collecter(complet: bool = False, dire=print) -> instantane.Donnees:
-    ancien = None
-    if (INSTANTANE / "evenements.csv.gz").exists():
-        ancien = instantane.lire()
-    calendriers.DEPUIS = None
-    if ancien is not None and not complet:
-        calendriers.DEPUIS = ancien.evenements["publie"].max().tz_localize(None).normalize() - pd.Timedelta(days=45)
-    for memo in (calendriers._gdpnow_memo, calendriers.statcan, evenements.eurostat.communiques):
-        memo.cache_clear()
+    premier = not instantane.existe()
+    depart = next((x for x in (INSTANTANE, LIVREES) if instantane.existe(x)), None)
+    ancien = instantane.lire(depart) if depart else None
+    connus = set(ancien.evenements["indicateur"]) if ancien is not None else set()
     prov = dict(ancien.provenance) if ancien is not None else {}
     prov.setdefault("prix", {})
     prov.setdefault("annonces", {})
@@ -65,11 +64,11 @@ def collecter(complet: bool = False, dire=print) -> instantane.Donnees:
         try:
             d = action()
             noter(groupe, cle, "a_jour", d.dropna(how="all").index[-1].date())
-            dire(f"  {cle} : à jour")
+            dire(f"  {NOMS[cle]} : à jour")
             return d
         except Exception as e:  # une source muette ne doit pas empêcher les autres
-            noter(groupe, cle, "ancienne_copie", erreur=f"{type(e).__name__} : {e}")
-            dire(f"  {cle} : indisponible, dernière copie gardée")
+            noter(groupe, cle, "absente" if secours is None else "ancienne_copie", erreur=f"{type(e).__name__} : {e}")
+            dire(f"  {NOMS[cle]} : indisponible" + ("" if secours is None else ", dernière copie gardée"))
             return secours
 
     dire("Prix et taux")
@@ -93,17 +92,27 @@ def collecter(complet: bool = False, dire=print) -> instantane.Donnees:
             d = evenements.construire(code, bri, deux)
             derniere = d["periode"].iloc[-1]
             noter("annonces", code, "a_jour", derniere)
-            dire(f"  {code} : {len(d)} annonces, dernière période {derniere}")
+            dire(f"  {NOMS[code]} : {len(d)} annonces, dernière période {derniere}")
             return d
         except Exception as e:
-            noter("annonces", code, "ancienne_copie", erreur=f"{type(e).__name__} : {e}")
-            dire(f"  {code} : indisponible, dernière copie gardée")
+            noter("annonces", code, "ancienne_copie" if code in connus else "absente", erreur=f"{type(e).__name__} : {e}")
+            dire(f"  {NOMS[code]} : indisponible" + (", dernière copie gardée" if code in connus else ""))
             return None
-    with ThreadPoolExecutor(6) as ex:
-        lots = [x for x in ex.map(une, INDICATEURS) if x is not None]
+
+    def passer(codes, depuis):
+        calendriers.DEPUIS = depuis
+        for memo in (calendriers._gdpnow_memo, calendriers.statcan, evenements.eurostat.communiques):
+            memo.cache_clear()
+        with ThreadPoolExecutor(6) as ex:
+            return [x for x in ex.map(une, codes) if x is not None]
+    # une série encore inconnue demande tout son historique ; pour les autres, les dernières semaines suffisent
+    recents = [] if complet else [c for c in INDICATEURS if c in connus]
+    lots = passer([c for c in INDICATEURS if c not in recents], None)
+    if recents:
+        lots += passer(recents, ancien.evenements["publie"].max().tz_localize(None).normalize() - pd.Timedelta(days=45))
     neuf = pd.concat(lots, ignore_index=True) if lots else None
-    if neuf is None and ancien is None:
-        raise RuntimeError("Aucune annonce n'a pu être récupérée.")
+    if neuf is None and premier:
+        raise RuntimeError("aucune source ne répond, vérifie la connexion Internet")
     e = ancien.evenements if neuf is None else fusionner(None if ancien is None or complet else ancien.evenements, neuf)
     prov["genere"] = _maintenant()
     d = instantane.Donnees(e, h10, bce if bce is not None else h10.iloc[:0], taux2.sort_index(), bri, prov)

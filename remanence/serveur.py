@@ -10,6 +10,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit
 
+from . import instantane
 from .chemins import RACINE
 
 SITE = (RACINE / "application").resolve()
@@ -51,7 +52,8 @@ class MiseAJour:
             exporter(d, dire=self._dire)
         except Exception as e:  # les anciennes données restent en place
             traceback.print_exc()
-            self.erreur = f"{type(e).__name__}, les données précédentes sont conservées"
+            cause = str(e) if isinstance(e, RuntimeError) else type(e).__name__
+            self.erreur = cause + (", les données précédentes sont conservées" if instantane.existe() else "")
         finally:
             self.en_cours = False
 

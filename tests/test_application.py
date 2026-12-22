@@ -56,7 +56,7 @@ def pente_python(m, code, h):
     return reactions.pente(e["z"].to_numpy(float)[garde], r[garde, h], mois.to_numpy()[garde])
 
 
-def test_les_fichiers_de_l_application_viennent_des_donnees_livrees(donnees):
+def test_les_fichiers_de_l_application_viennent_des_donnees_locales(donnees):
     t = (APPLICATION / "donnees" / "reglages.js").read_text(encoding="utf-8")
     r = json.loads(t[t.index("{", t.index("reglages")):].rstrip().rstrip(";"))
     assert r["dernierPrix"] == str(donnees.changes_h10.dropna(how="all").index[-1].date())

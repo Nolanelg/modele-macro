@@ -35,10 +35,17 @@
   }
   var PRIX = { changes_h10: "Cours de change de midi, Réserve fédérale (H.10)", changes_bce: "Fixing de 14 h 15, BCE (contrôle)", taux_directeurs: "Taux directeurs, BRI", "2a_USD": "Taux à 2 ans, Trésor américain", "2a_EUR": "Taux à 2 ans, BCE (États notés AAA)", "2a_GBP": "Taux à 2 ans, Banque d'Angleterre", "2a_JPY": "Taux à 2 ans, ministère des Finances du Japon", "2a_CHF": "Taux à 2 ans, Banque nationale suisse", "2a_CAD": "Taux à 2 ans, Banque du Canada", "2a_AUD": "Taux à 2 ans, Reserve Bank of Australia" };
   function prix() {
-    return O.pan("c6", "Cours et taux", null, O.table([{ t: "Série" }, { t: "Dernière valeur", n: 1 }, { t: "État", n: 1 }], Object.keys(PRIX).filter(function (k) { return K.sources.prix[k]; }).map(function (k) {
+    return O.pan("c6", "Cours et taux", null, O.table([{ t: "Série" }, { t: "Dernière valeur", n: 1 }, { t: "État", n: 1 }], Object.keys(PRIX).filter(function (k) { return K.sources.prix[k] && K.sources.prix[k].derniere; }).map(function (k) {
       var q = K.sources.prix[k], vieux = O.iso(R.calculeAu) - O.iso(q.derniere) > 60;
       return { c: [PRIX[k], O.jour(O.iso(q.derniere)), O.h("span", { class: "puce " + (vieux || q.etat !== "a_jour" ? "moyen" : "sur") }, q.etat !== "a_jour" ? "ancienne copie" : vieux ? "série arrêtée" : "à jour")] };
     })));
+  }
+  function droits() {
+    return O.pan("c12", "Sources, droits et mentions", O.h("span", { class: "petit" }, "les données appartiennent à leurs organismes, pas à Rémanence"),
+      O.h("p", { class: "note", style: { marginBottom: "8px" } }, "Le dépôt public ne contient que les données librement republiables. Les autres sont téléchargées chez l'organisme au premier lancement et restent sur cet ordinateur : ne les republie pas."),
+      O.h("div", { class: "defile" }, O.table([{ t: "Organisme" }, { t: "Utilisé pour" }, { t: "Conditions" }, { t: "Dans le dépôt" }, { t: "Mention" }], R.sources.map(function (s) {
+        return { c: [O.h("b", {}, s.nom), s.usage, O.h("a", { href: s.lien, target: "_blank", rel: "noreferrer" }, s.conditions), O.h("span", { class: "puce " + (s.livree ? "sur" : "moyen") }, s.livree ? "oui" : "non, téléchargé ici"), O.h("span", { class: "petit" }, s.mention)] };
+      }), "collant")));
   }
   function puces(l) { return O.h("ul", {}, l.map(function (t) { return O.h("li", {}, t); })); }
 
@@ -67,6 +74,7 @@
       qualite(), prix(),
       O.pan("c6", "Les limites", null, puces(["Une prévision calculée n'est pas un consensus. Une partie des surprises était sans doute déjà dans les cours.", "Les cours sont relevés une fois par jour. La réaction des premières minutes est mêlée au reste de la journée.",
         "ALFRED (Fed de Saint-Louis) n'est pas utilisé : ses conditions interdisent de stocker les données. Les premières publications américaines viennent des Fed de Philadelphie, de Cleveland et d'Atlanta, et de l'OCDE.",
-        "Pour le Canada et la Nouvelle-Zélande, seules les décisions qui changent le taux sont connues : leurs banques centrales refusent la lecture automatique de leur site.", "Le Japon, la Suisse et les dollars canadien, australien et néo-zélandais ont moins de dates exactes que les États-Unis et l'Europe.", "Ce n'est pas un conseil d'investissement."]))));
+        "Pour le Canada et la Nouvelle-Zélande, seules les décisions qui changent le taux sont connues : leurs banques centrales refusent la lecture automatique de leur site.", "Le Japon, la Suisse et les dollars canadien, australien et néo-zélandais ont moins de dates exactes que les États-Unis et l'Europe.", "Ce n'est pas un conseil d'investissement."])),
+      droits()));
   } };
 })();

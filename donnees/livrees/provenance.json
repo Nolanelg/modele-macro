@@ -1,0 +1,172 @@
+{
+ "prix": {
+  "2a_EUR": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:06Z",
+   "derniere": "2026-12-21"
+  },
+  "2a_USD": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:06Z",
+   "derniere": "2026-12-18"
+  },
+  "changes_h10": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:06Z",
+   "derniere": "2026-12-18"
+  },
+  "2a_AUD": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:06Z",
+   "derniere": "2026-12-16"
+  },
+  "2a_JPY": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:06Z",
+   "derniere": "2026-12-21"
+  },
+  "taux_directeurs": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:06Z",
+   "derniere": "2026-12-15"
+  },
+  "changes_bce": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:06Z",
+   "derniere": "2026-12-22"
+  }
+ },
+ "annonces": {
+  "USD.taux": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:10Z",
+   "derniere": "2026-12-09"
+  },
+  "EUR.cpi": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:11Z",
+   "derniere": "2026-11"
+  },
+  "EUR.chomage": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:12Z",
+   "derniere": "2026-10"
+  },
+  "EUR.pib": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:13Z",
+   "derniere": "2026Q3"
+  },
+  "EUR.production": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:14Z",
+   "derniere": "2026-10"
+  },
+  "EUR.ventes": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:14Z",
+   "derniere": "2026-10"
+  },
+  "GBP.cpi": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:18Z",
+   "derniere": "2026-11"
+  },
+  "EUR.taux": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:17Z",
+   "derniere": "2026-12-17"
+  },
+  "GBP.pib": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:23Z",
+   "derniere": "2026Q3"
+  },
+  "JPY.cpi": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:25Z",
+   "derniere": "2026-11"
+  },
+  "GBP.chomage": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:22Z",
+   "derniere": "2026-09"
+  },
+  "JPY.chomage": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:27Z",
+   "derniere": "2026-10"
+  },
+  "JPY.pib": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:27Z",
+   "derniere": "2026Q3"
+  },
+  "CHF.pib": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:30Z",
+   "derniere": "2026Q3"
+  },
+  "CHF.cpi": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:32Z",
+   "derniere": "2026-11"
+  },
+  "AUD.cpi": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:36Z",
+   "derniere": "2026Q3"
+  },
+  "AUD.pib": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:37Z",
+   "derniere": "2026Q3"
+  },
+  "AUD.chomage": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:37Z",
+   "derniere": "2026-10"
+  },
+  "AUD.taux": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:38Z",
+   "derniere": "2026-12-08"
+  },
+  "NZD.cpi": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:37Z",
+   "derniere": "2026Q3"
+  },
+  "NZD.chomage": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:37Z",
+   "derniere": "2026Q3"
+  },
+  "NZD.taux": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:38Z",
+   "derniere": "2026-12-09"
+  },
+  "NZD.pib": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:38Z",
+   "derniere": "2026Q2"
+  },
+  "CAD.chomage": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:35Z",
+   "derniere": "2026-11"
+  },
+  "CAD.cpi": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:34Z",
+   "derniere": "2026-11"
+  },
+  "CAD.pib": {
+   "etat": "a_jour",
+   "recupere": "2026-12-22T16:30:34Z",
+   "derniere": "2026Q3"
+  }
+ },
+ "genere": "2026-12-22T16:30:38Z"
+}

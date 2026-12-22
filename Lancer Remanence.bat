@@ -37,8 +37,8 @@ goto fin
 :lecture
 echo.
 echo   Python 3.10 ou plus recent est introuvable, ou l'installation a echoue.
-echo   L'application s'ouvre en lecture seule, avec les dernieres donnees enregistrees.
-echo   Pour pouvoir mettre a jour : https://www.python.org/downloads/
+echo   Sans Python, l'application ne peut pas telecharger ses donnees.
+echo   Installe-le puis relance ce fichier : https://www.python.org/downloads/
 echo.
 start "" "application\index.html"
 pause

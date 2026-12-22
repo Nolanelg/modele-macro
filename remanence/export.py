@@ -1,4 +1,4 @@
-"""Calcule tout à partir de l'instantané et écrit les fichiers lus par l'application."""
+"""Calcule tout à partir de la copie locale et écrit les fichiers lus par l'application."""
 from __future__ import annotations
 
 import json
@@ -7,7 +7,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from . import essai, instantane, modele, reactions
+from . import droits, essai, instantane, modele, reactions
 from . import parametres as P
 from .chemins import SORTIE_APP
 from .indicateurs import INDICATEURS
@@ -65,7 +65,9 @@ def exporter(d: instantane.Donnees | None = None, maintenant: pd.Timestamp | Non
         "calculeAu": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"), "dernierPrix": str(d.changes_h10.dropna().index[-1].date()),
         "indicateurs": [{"code": i.code, "devise": i.devise, "categorie": i.categorie, "nom": i.nom, "unite": i.unite,
                          "mode": i.mode, "frequence": i.frequence, "signe": i.signe, "heure": i.heure, "source": i.source,
-                         "lien": i.lien, "decimales": i.decimales} for i in INDICATEURS.values()]})
+                         "lien": i.lien, "decimales": i.decimales} for i in INDICATEURS.values()],
+        "sources": [{"nom": x.nom, "usage": x.usage, "livree": x.republiable, "conditions": x.conditions, "lien": x.lien,
+                     "mention": x.mention} for x in droits.SOURCES.values()]})
 
     # --- scores quotidiens
     f = slice(debut, None)
