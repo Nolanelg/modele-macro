@@ -173,7 +173,7 @@ def scorer(ev: pd.DataFrame, jours: pd.DatetimeIndex, demi_vies: dict | None = N
     for cat in P.CATEGORIES:
         chocs = np.zeros((n, len(P.DEVISES)))
         s = e[e["categorie"] == cat]
-        colonnes = s["devise"].map({d: i for i, d in enumerate(P.DEVISES)}).to_numpy()
+        colonnes = pd.Index(P.DEVISES).get_indexer(s["devise"])
         np.add.at(chocs, (s["entree"].to_numpy(), colonnes), (s["z"] * s["poids"] * P.POIDS[cat]).to_numpy())
         garde, etat = 0.5 ** (1.0 / demi_vies[cat]), np.zeros(len(P.DEVISES))
         sortie = np.empty_like(chocs)

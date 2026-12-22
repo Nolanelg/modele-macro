@@ -36,7 +36,7 @@ def lire(dossier=INSTANTANE) -> Donnees:
 def ecrire(d: Donnees, dossier=INSTANTANE) -> None:
     dossier.mkdir(parents=True, exist_ok=True)
     gz = {"method": "gzip", "mtime": 0}  # même contenu -> même fichier, l'historique git reste léger
-    e = d.evenements.copy()
+    e = d.evenements.sort_values(["indicateur", "publie", "periode"], kind="stable")
     e["publie"] = e["publie"].dt.strftime("%Y-%m-%dT%H:%M:%SZ")
     e.to_csv(dossier / "evenements.csv.gz", index=False, float_format="%.6g", compression=gz)
     for n in TABLES:

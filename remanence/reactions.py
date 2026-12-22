@@ -89,7 +89,7 @@ def pente(z: np.ndarray, r: np.ndarray, grappe: np.ndarray | None = None) -> dic
 def comparables(z: np.ndarray, cible: float) -> np.ndarray:
     """Cas de même sens et d'ampleur proche : entre 0,5 et 1,5 fois la surprise choisie.
 
-    Même règle que dans l'application (application/js/simulateur.js).
+    Même règle que dans l'application (application/js/calculs.js).
     """
     a = abs(cible)
     bas, haut = (0.0, 0.25) if a < 0.25 else (0.5 * a, 1.5 * a if a < 2 else np.inf)
