@@ -68,7 +68,7 @@ def premieres(t: pd.DataFrame, transfo: str, annualise: bool = False) -> pd.Data
             return np.nan
         return 100 * (a[i1, j] / a[i0, j] - 1)
     for i, j, r in retard:
-        if r > normal + 2 or i == 0:
+        if r > normal + 2 or r < 1 or i == 0:  # r < 1 : édition antérieure à la fin de la période, erreur d'archive
             continue
         mois = sortant = np.nan
         if transfo == "glissement":
@@ -96,8 +96,12 @@ def premieres(t: pd.DataFrame, transfo: str, annualise: bool = False) -> pd.Data
 
 
 def _dater(d: pd.DataFrame, exactes: pd.Series | None = None, calculees: pd.Series | None = None,
-           delai_max: int | None = None) -> pd.DataFrame:
-    """Date exacte si elle existe et si l'édition la confirme ; sinon règle ; sinon date plafond.
+           delai_max: int | None = None, retards: tuple[int, ...] = (0, 1)) -> pd.DataFrame:
+    """Date exacte si elle existe, sinon règle officielle, sinon date plafond.
+
+    Une date n'est retenue que si le millésime la confirme : le chiffre doit apparaître dans
+    l'édition du même mois, ou du mois suivant pour l'OCDE qui archive avec retard. C'est ce
+    qui rattrape les fermetures de l'administration américaine et les pages republiées.
 
     delai_max : nombre de jours après la période au bout desquels l'institut a toujours publié.
     """
@@ -112,15 +116,13 @@ def _dater(d: pd.DataFrame, exactes: pd.Series | None = None, calculees: pd.Seri
         for serie, etiquette in ((calculees, "calculee"), (exactes, "exacte")):
             if serie is not None and p in serie.index:
                 quand = serie[p]
-                # l'édition de l'OCDE est arrêtée en début de mois suivant au plus tard
-                if quand <= plafond + pd.Timedelta(days=6) or etiquette == "exacte":
+                if (r["edition"] - pd.Period(quand.tz_localize(None), "M")).n in retards:
                     choix = (quand, etiquette)
         publie.append(choix[0])
         q.append(choix[1])
     d = d.copy()
     d["publie"], d["q_date"] = pd.to_datetime(publie, utc=True), q
-    ecart = [(e - pd.Period(t.tz_localize(None), "M")).n for e, t in zip(d["edition"], d["publie"])]
-    d["q_valeur"] = ["premiere" if e <= 1 else "actuelle" for e in ecart]
+    d["q_valeur"] = "premiere"
     return d.drop(columns="edition")
 
 
@@ -157,9 +159,18 @@ def _completer(d: pd.DataFrame, devise: str, dates: pd.Series) -> pd.DataFrame:
 
 
 # --- États-Unis -----------------------------------------------------------------
+# Rapports sur l'emploi retardés par les fermetures de l'administration fédérale.
+RETARDS_BLS = {"2013-09": "2013-10-22", "2013-10": "2013-11-08",
+               "2025-09": "2025-11-20", "2025-10": "2025-12-16", "2025-11": "2025-12-16"}
+
+
 def _usd_emploi_dates():
-    fin = pd.Period(pd.Timestamp.now(), "M")
-    return cal.gdpnow_dates("employment situation", 1, "08:30"), cal.premier_vendredi("1998-12", fin)
+    regle = cal.premier_vendredi("1998-12", pd.Period(pd.Timestamp.now(), "M"))
+    exactes = cal.gdpnow_dates("employment situation", 1, "08:30")
+    for p, jour in RETARDS_BLS.items():
+        regle[pd.Period(p, "M")] = _utc(jour, "08:30", "America/New_York")
+        exactes = exactes.drop(pd.Period(p, "M"), errors="ignore")
+    return exactes, regle
 
 
 def usd_cpi():
@@ -173,7 +184,7 @@ def usd_cpi():
 
 def usd_nfp():
     exactes, regle = _usd_emploi_dates()
-    return _dater(premieres(millesimes.philadelphie("EMPLOY").loc["1990":], "difference"), exactes, regle)
+    return _dater(premieres(millesimes.philadelphie("EMPLOY").loc["1990":], "difference"), exactes, regle, retards=(0,))
 
 
 def usd_chomage():
@@ -191,8 +202,11 @@ def usd_pib():
 
 
 def usd_production():
-    return _dater(premieres(millesimes.philadelphie("IPT").loc["1990":], "croissance"),
-                  cal.gdpnow_dates("industrial production", 1, "09:15"))
+    d = premieres(millesimes.philadelphie("IPT").loc["1990":], "croissance")
+    dates = cal.gdpnow_dates("industrial production", 1, "09:15")
+    # deux mois publiés d'un coup : calendrier perturbé, on ne sait plus lequel la date désigne
+    dates = dates.drop(d.index[d["edition"].duplicated(keep=False)], errors="ignore")
+    return _dater(d, dates, retards=(0,))
 
 
 def usd_philly():
@@ -300,7 +314,8 @@ def _eur_activite(motif, exclure, periode):
 
 def eur_pib():
     return _eur_activite(r"\bGDP\b", r"deficit|debt|per capita|capita|G20|expenditure|R&D|of GDP|households|social|tax|regional|trade in",
-                         lambda j: pd.Period(j, "Q") - 1)
+                         # avant 2003, une troisième estimation paraissait dix jours après le trimestre suivant
+                         lambda j: pd.Period(j - pd.Timedelta(days=25), "Q") - 1)
 
 
 def eur_production():
